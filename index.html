@@ -12,627 +12,381 @@
 <!-- End Google Analytics -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Gold Gap Index &mdash; Gilbert Analytics</title>
+<title>The Gold Gap | Gilbert Analytics</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<!--
+  THE GOLD GAP chart (rebuilt December 6, 2026; version in the header). Rebuilt on the Gold Gap Definition (MTH-031, D483 to D491, D494):
+  the distance between two measured numbers, the gross margin per ounce and the price acquirers paid per ounce.
+  Retired here (D483(d), D487): the benchmark line built as a share of the margin, the gap bracket and
+  percentage, the held median line, the grade line and the Cipher line. Every figure below is generated from the M&A Database
+  by GA_GoldGapSnapshot_Numbers.py and injected by GA_GoldGapChart_BUILD.py (GitHub ga-scripts). Do not hand-edit.
+-->
 <style>
-  /* BRD-001 v1.3 palette */
   :root{
-    --navy:#162A4A;        /* Deep Navy — primary dark */
-    --gold:#CCA050;        /* Metallic Gold — primary accent */
-    --steel:#6B8CAE;       /* Steel Blue — secondary accent (Core Median line) */
-    --cream:#F2EBD9;       /* Warm Cream — text on dark */
-    --paper:#F7F3EA;       /* Warm Paper — light bg */
-    --ink:#0D1520;         /* Deep Ink — text on light */
-    --ink-navy:#3A4D68;    /* Navy Ink — mid text on light */
-    --grey:#555;
-    --lgrey:#D0D0D0;
-    --footer:#808080;
-    --red:#C0392B;
-    --green:#2E7D32;
-    --light-gold:#F2EBD9;  /* compat: light fill = Warm Cream */
+    --navy:#162A4A; --gold:#CCA050; --steel:#6B8CAE; --cream:#F2EBD9; --paper:#F7F3EA;
+    --ink:#0D1520; --ink-navy:#3A4D68; --grey:#555; --lgrey:#D0D0D0; --footer:#6A6A6A;
+    --green:#2E7D32; --rust:#C86432;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:'Source Sans 3','Segoe UI',sans-serif;background:var(--paper);color:var(--ink);}
   .ctn{max-width:1100px;margin:0 auto;padding:32px 40px;}
   .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--gold);padding-bottom:12px;margin-bottom:32px;}
   .hdr-b{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--navy);}
-  .hdr-b span{color:var(--gold);margin-left:12px;}
+  .hdr-b span{color:#8A6A2E;margin-left:12px;}
   .hdr-d{font-size:10px;color:var(--footer);letter-spacing:1px;}
   .ttl{font-family:'Playfair Display',serif;font-size:42px;font-weight:900;color:var(--navy);line-height:1.1;margin-bottom:6px;}
   .ttl .g{color:var(--gold);}
-  .tagline{font-size:15px;color:var(--gold);font-weight:600;font-style:italic;letter-spacing:0.5px;margin-bottom:8px;}
-  .sub{font-size:19px;color:var(--ink-navy);font-weight:400;line-height:1.5;margin-bottom:24px;max-width:750px;}
-  .calc-anchor{display:inline-block;margin-left:16px;padding:5px 14px;background:var(--navy);color:var(--gold);font-size:11px;font-weight:700;text-decoration:none;border-radius:4px;letter-spacing:1px;vertical-align:middle;}
-  .calc-anchor:hover{background:#1F3B68;}
+  .tagline{font-size:15px;color:#8A6A2E;font-weight:600;font-style:italic;letter-spacing:0.5px;margin-bottom:8px;}
+  .scope{font-size:12px;color:var(--footer);letter-spacing:0.3px;margin-bottom:6px;}
+  .sub{font-size:19px;color:var(--ink-navy);font-weight:400;line-height:1.5;margin:10px 0 24px;max-width:820px;}
+  .calc-anchor{display:inline-block;margin-left:8px;padding:5px 14px;background:var(--navy);color:var(--gold);font-size:11px;font-weight:700;text-decoration:none;border-radius:4px;letter-spacing:1px;vertical-align:middle;}
   .mets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:28px;}
   .mb{background:white;border:1px solid var(--lgrey);border-radius:0 0 6px 6px;padding:20px 16px;text-align:center;position:relative;overflow:hidden;}
   .mb::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;}
-  .mb.gt::before{background:var(--gold);}.mb.rt::before{background:var(--red);}.mb.grt::before{background:var(--green);}
-  .ml{font-size:11px;color:var(--navy);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;font-weight:600;}
-  .mv{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;margin:4px 0;}
-  .ms{font-size:13px;color:var(--grey);margin-top:2px;font-weight:500;}
-  .mn{font-size:10px;color:var(--grey);margin-top:6px;}
+  .mb.grt::before{background:var(--green);}.mb.nv::before{background:var(--navy);}.mb.st::before{background:var(--steel);}
+  .ml{font-size:11px;color:var(--navy);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;font-weight:700;}
+  .mv{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;margin:4px 0;color:var(--navy);}
+  .mv .ab{font-family:'Source Sans 3',sans-serif;font-size:14px;font-weight:600;color:var(--grey);margin-right:4px;}
+  .ms{font-size:13px;color:var(--grey);margin-top:2px;font-weight:500;line-height:1.4;}
+  .mn{font-size:12px;color:var(--grey);margin-top:6px;line-height:1.4;}
   .cw{background:white;border:1px solid var(--lgrey);border-radius:8px;padding:24px 20px 16px;}
   .ct{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--navy);margin-left:50px;}
-  .cs{font-size:11px;color:var(--footer);margin-bottom:16px;margin-left:50px;margin-top:4px;}
-  .cwrap{position:relative;width:100%;height:540px;}
-  .cf{display:flex;justify-content:space-between;padding:6px 60px 0 40px;font-size:9px;color:var(--footer);}
-  .leg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 16px;margin-top:16px;padding:12px 16px;background:white;border:1px solid var(--lgrey);border-radius:6px;}
+  .cs{font-size:12px;color:var(--footer);margin-bottom:16px;margin-left:50px;margin-top:4px;}
+  .cwrap{position:relative;width:100%;height:560px;}
+  .leg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 16px;margin-top:16px;padding:12px 16px;background:white;border:1px solid var(--lgrey);border-radius:6px;}
   .li{display:flex;align-items:center;gap:10px;}
   .ls{flex-shrink:0;width:28px;height:14px;border-radius:2px;}
-  .ll{font-size:11px;font-weight:600;color:var(--navy);line-height:1.2;}
-  .ld{font-size:9px;color:var(--footer);line-height:1.2;}
+  .ll{font-size:12px;font-weight:700;color:var(--navy);line-height:1.2;}
+  .ld{font-size:11px;color:var(--footer);line-height:1.25;}
   .htr{background:white;border:1px solid var(--lgrey);border-radius:6px;padding:14px 18px;margin-top:14px;}
-  .htr h3{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px;letter-spacing:0.5px;}
-  .htr p{font-size:11.5px;color:var(--grey);line-height:1.6;}
+  .htr h3{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:8px;letter-spacing:0.5px;}
+  .htr p{font-size:13px;color:var(--grey);line-height:1.6;}
   .qa{background:white;border:1px solid var(--lgrey);border-radius:6px;padding:20px 22px;margin-top:20px;}
   .qa h3{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:14px;letter-spacing:1px;}
   .qa-item{padding:10px 0;border-bottom:1px solid #ECECEC;}
   .qa-item:last-child{border-bottom:none;}
-  .qa-q{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;}
-  .qa-a{font-size:12px;color:var(--grey);line-height:1.6;}
-  .nts{margin-top:20px;padding:10px 14px;border:1px solid var(--lgrey);border-radius:4px;font-size:9px;color:var(--footer);line-height:1.6;}
+  .qa-q{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+  .qa-a{font-size:13px;color:var(--grey);line-height:1.6;}
+  .nts{margin-top:20px;padding:12px 14px;border:1px solid var(--lgrey);border-radius:4px;font-size:11px;color:var(--ink-navy);line-height:1.6;background:white;}
   .disc{margin-top:10px;padding:12px 14px;border:1px solid #CCA050;border-left:3px solid #CCA050;border-radius:4px;font-size:11px;color:#162A4A;line-height:1.65;background:#F7F3EA;}
   .disc b{color:#162A4A;letter-spacing:.04em;text-transform:uppercase;font-size:10px;}
   .disc a{color:#162A4A;}
-  .cpr{margin-top:12px;text-align:center;font-size:9px;color:var(--footer);letter-spacing:.5px;padding-bottom:20px;}
-  @keyframes fiu{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
-  .an{animation:fiu .6s ease-out forwards;opacity:0;}
-  .d1{animation-delay:.1s;}.d2{animation-delay:.2s;}.d3{animation-delay:.3s;}.d4{animation-delay:.5s;}.d5{animation-delay:.7s;}.d6{animation-delay:.9s;}
-  .tip{background:white;border:2px solid var(--gold);border-radius:8px;padding:14px 18px;font-family:'Source Sans 3',sans-serif;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);min-width:240px;pointer-events:none;}
+  .cpr{margin-top:12px;text-align:center;font-size:10px;color:var(--footer);letter-spacing:.5px;padding-bottom:20px;}
+  .tip{background:white;border:2px solid var(--gold);border-radius:8px;padding:12px 16px;font-family:'Source Sans 3',sans-serif;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);min-width:250px;max-width:330px;pointer-events:none;color:#3A4D68;line-height:1.45;}
+  @media (max-width:760px){.mets{grid-template-columns:1fr;}.leg{grid-template-columns:1fr 1fr;}.ctn{padding:20px 16px;}.ttl{font-size:32px;}}
 </style>
 </head>
 <body>
 <div class="ctn">
-  <div class="hdr an d1"><div class="hdr-b">GILBERT ANALYTICS <span>| THE GOLD GAP INDEX</span></div><div class="hdr-d">OCT 30, 2026 &middot; NOVEMBER &middot; v8.15</div></div>
+  <div class="hdr"><div class="hdr-b">GILBERT ANALYTICS <span>| THE GOLD GAP</span></div><div class="hdr-d" id="hdrd"></div></div>
 
-  <h1 class="ttl an d1">THE <span class="g">GOLD GAP</span> INDEX</h1>
-  <div class="tagline an d1">The index every gold investor needs &mdash; and no one else publishes.</div>
-  <div style="font-size:11px;color:var(--footer);letter-spacing:0.5px;margin-bottom:4px" class="an d1">Pre-production gold transactions &bull; Tier-1 jurisdictions &bull; 0.3&ndash;7.0 Moz &bull; 2021&ndash;present</div>
-  <p class="sub an d2">Gold doubled. Margins tripled. What acquirers pay for gold in the ground barely moved &mdash; then <em>collapsed</em>. <a href="#calculator" class="calc-anchor">&darr; CALCULATE YOUR EV/oz</a></p>
+  <h1 class="ttl">THE <span class="g">GOLD GAP</span></h1>
+  <div class="tagline">Where the Drill Meets the Discount Rate.</div>
+  <div class="scope">Acquisitions of gold companies and projects not yet in production &bull; Canada, the United States and Australia &bull; 2021 to present</div>
+  <p class="sub">Two measured numbers, side by side: the gross margin per ounce (the gold price minus a producing mine's all-in sustaining cost) and the price acquirers paid for an ounce in the ground. Between the two periods below, the median gross margin per ounce on deal days rose about <span id="ratio"></span> times. The median price paid did not rise with it. <a href="#calculator" class="calc-anchor">&darr; CALCULATE YOUR EV/oz</a></p>
 
-  <div class="mets an d2">
-    <div class="mb gt"><div class="ml">Historical Baseline &middot; 2021&ndash;2023</div><div class="mv" style="color:var(--navy)"><span id="cb">0</span>%</div><div class="ms">average share of margin paid</div><div class="mn">Anchor for the benchmark</div></div>
-    <div class="mb rt"><div class="ml">Acquirers&rsquo; Share of Margin</div><div class="mv" style="color:var(--red)"><span id="cc">0</span>%</div><div class="ms">Core Median &divide; $3,300 margin</div><div class="mn"><span id="ck">0</span>% compression vs 22.1% baseline</div></div>
-    <div class="mb grt"><div class="ml">At the Screening Price</div><div class="mv"><span style="color:var(--green)">$<span id="cv">0</span></span><span style="font-size:16px;color:var(--footer);font-weight:400"> vs </span><span style="color:var(--red)">$93</span><span style="font-size:14px;color:var(--footer);font-weight:400">/oz</span></div><div class="ms">historical benchmark vs actual</div><div class="mn">Gold $5,000 &middot; Margin $3,300 &middot; Benchmark = 22.1% &times; margin</div></div>
+  <div class="mets">
+    <div class="mb grt"><div class="ml">Gross margin per ounce</div><div class="mv"><span class="ab">about</span>$<span id="c1"></span></div><div class="ms" id="c1s"></div><div class="mn">Gold price minus the all-in sustaining cost</div></div>
+    <div class="mb nv"><div class="ml">Price acquirers paid per ounce</div><div class="mv"><span class="ab">about</span>$<span id="c2"></span></div><div class="ms" id="c2s"></div><div class="mn" id="c2n"></div></div>
+    <div class="mb st"><div class="ml">Price paid as a share of deal-day gross margin</div><div class="mv"><span class="ab">about</span><span id="c3a"></span>% <span class="ab">then</span><span id="c3b"></span>%</div><div class="ms">Median, 2021 to 2023, then since 2024</div><div class="mn">A record of past deals, not a rule for future ones</div></div>
   </div>
 
-  <div class="anchor-note an d2" style="margin:2px 0 14px;padding:11px 16px;background:rgba(204,160,80,0.08);border-left:3px solid var(--gold);border-radius:4px;font-size:13px;line-height:1.5;color:var(--navy)">
-    All cards use GA&rsquo;s standard <b>$5,000/oz screening price</b> ($3,300 margin &rarr; <b>$729</b> benchmark) &mdash; a fixed yardstick that keeps the gap comparable across time, not a live quote. At the October 30 close of <b>$3,875</b>, the live benchmark is about <b>$481</b>; the <b style="color:var(--red)">$93</b> acquirer floor doesn&rsquo;t move either way.
+  <div class="cw">
+    <div class="ct">Gross margin per ounce against the price paid per ounce, deal by deal</div>
+    <div class="cs">Single logarithmic axis &middot; US dollars per ounce &middot; Each counted deal is shown twice: its price paid and the gross margin on its announcement day</div>
+    <div class="cwrap"><canvas id="gc" aria-label="Chart of gross margin per ounce and price paid per ounce for each counted deal since 2021"></canvas></div>
   </div>
 
-  <div class="cw an d3">
-    <div class="ct">The Gap: Benchmark vs. Actual Transaction Prices</div>
-    <div class="cs">Single logarithmic axis &middot; All values in $/oz USD &middot; Pre-production Tier-1 M&amp;A transactions (2021&ndash;present)</div>
-    <div class="cwrap"><canvas id="gc"></canvas></div>
-    <div class="cf"><span></span><span></span></div>
+  <div class="leg">
+    <div class="li"><div style="width:16px;height:16px;border-radius:50%;background:var(--navy);border:2.5px solid var(--gold);flex-shrink:0"></div><div><div class="ll">Price paid</div><div class="ld">One counted deal, per ounce</div></div></div>
+    <div class="li"><div style="width:14px;height:14px;background:var(--green);transform:rotate(45deg);flex-shrink:0;margin:0 3px"></div><div><div class="ll" style="color:var(--green)">Gross margin, deal day</div><div class="ld">Gold that day minus that quarter's cost</div></div></div>
+    <div class="li"><div style="width:2px;height:22px;background:#9AA6B6;flex-shrink:0;margin:0 13px"></div><div><div class="ll">The gap, one deal</div><div class="ld">Joins a deal's two numbers</div></div></div>
+    <div class="li"><div class="ls" style="background:repeating-linear-gradient(to right,#2E7D32 0 7px,transparent 7px 11px);height:3px;margin-top:7px"></div><div><div class="ll" style="color:var(--green)">Median gross margin</div><div class="ld">2021 to 2023, then since 2024</div></div></div>
+    <div class="li"><div class="ls" style="background:repeating-linear-gradient(to right,#162A4A 0 7px,transparent 7px 11px);height:3px;margin-top:7px"></div><div><div class="ll">Median price paid</div><div class="ld">2021 to 2023, then since 2024</div></div></div>
+    <div class="li"><div style="display:flex;align-items:center;flex-shrink:0;width:28px"><div style="flex:1;height:2px;background:repeating-linear-gradient(to right,#CCA050 0 5px,transparent 5px 8px)"></div><div style="width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:-1px"></div></div><div><div class="ll" style="color:#8A6A2E">Gold price</div><div class="ld">Quarter average; last point is the latest close</div></div></div>
+    <div class="li"><div style="width:16px;height:16px;background:var(--green);transform:rotate(45deg);border:2px solid white;box-shadow:0 0 0 2px var(--green);flex-shrink:0;margin:0 3px"></div><div><div class="ll" style="color:var(--green)">Gross margin today</div><div class="ld">Latest close minus the latest published cost</div></div></div>
+    <div class="li"><div style="width:16px;height:16px;flex-shrink:0;color:#27AE60;font-size:18px;line-height:16px">&#9733;</div><div><div class="ll" style="color:#1B7A3A">Your company</div><div class="ld">From the calculator below</div></div></div>
   </div>
 
-  <!-- LEGEND — 3 columns, 9 items.
-       v8.15: the high-grade line and the grade premium band are withdrawn (only one Core deal grades above 5 g/t
-       after D447). Their two legend slots become "Low-grade line" and "Latest deal" (the red dot, previously unexplained). -->
-  <div class="leg an d4">
-    <div class="li"><div class="ls" style="background:linear-gradient(180deg,#CCA05088,#CCA05028);border:2px solid var(--gold)"></div><div><div class="ll">Benchmark (should be)</div><div class="ld">22.1% of margin</div></div></div>
-    <div class="li"><div class="ls" style="background:repeating-linear-gradient(to right,#162A4A 0 7px,transparent 7px 11px);height:3px;margin-top:7px"></div><div><div class="ll">Actual $/oz</div><div class="ld">Quarter-averaged</div></div></div>
-    <div class="li"><div style="width:16px;height:16px;border-radius:50%;background:var(--navy);border:2.5px solid var(--gold);flex-shrink:0"></div><div><div class="ll">Transaction</div><div class="ld">Core Tier</div></div></div>
-    <div class="li"><div class="ls" style="background:linear-gradient(180deg,#2E7D3240,#2E7D3210)"></div><div><div class="ll" style="color:var(--green)">Margin</div><div class="ld">Gold &minus; AISC</div></div></div>
-    <div class="li"><div style="display:flex;align-items:center;flex-shrink:0;width:28px"><div style="flex:1;height:2px;background:repeating-linear-gradient(to right,#CCA050 0 5px,transparent 5px 8px)"></div><div style="width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:-1px"></div></div><div><div class="ll" style="color:var(--gold)">Gold spot</div><div class="ld">Log scale</div></div></div>
-    <div class="li"><div class="ls" style="background:repeating-linear-gradient(to right,#6B8CAE 0 6px,transparent 6px 10px);height:3px;margin-top:7px"></div><div><div class="ll" style="color:var(--steel)">Core Median</div><div class="ld">$93/oz &middot; held, same as scoring</div></div></div>
-    <div class="li"><div class="ls" style="background:repeating-linear-gradient(to right,#162A4A 0 3px,transparent 3px 6px);height:2px;margin-top:7px"></div><div><div class="ll">Low-grade line</div><div class="ld">M&amp;A avg &lt;2 g/t &middot; $94/oz</div></div></div>
-    <div class="li"><div style="width:16px;height:16px;border-radius:50%;background:var(--red);border:2.5px solid var(--gold);flex-shrink:0"></div><div><div class="ll">Latest deal</div><div class="ld">Most recent Core transaction</div></div></div>
-    <div class="li"><div class="ls" style="background:repeating-linear-gradient(to right,rgba(128,128,128,0.7) 0 5px,transparent 5px 9px);height:2px;margin-top:7px"></div><div><div class="ll">Cipher baseline</div><div class="ld">253 deals &middot; 1990&ndash;2013</div></div></div>
-  </div>
+  <div class="htr"><h3>HOW TO READ THIS CHART</h3><p>Each counted deal appears twice. The <b>navy dot</b> is the price the acquirer paid per ounce in the ground. The <b style="color:var(--green)">green diamond</b> above it is the gross margin per ounce on the day the deal was announced: the gold price that day minus the World Gold Council's average all-in sustaining cost for that quarter. The thin line joining them is the distance between the two numbers for that deal. The <b>dashed lines</b> are the medians of each period. From 2021 to 2023 the median gross margin was about $<span class="v" data-k="gmE"></span> and the median price paid about $<span class="v" data-k="pE"></span>. Since 2024 the median gross margin is about $<span class="v" data-k="gmL"></span> and the median price paid about $<span class="v" data-k="pL"></span>. The <b style="color:#8A6A2E">gold line</b> is the quarterly average gold price. The <b style="color:var(--green)">large green diamond</b> at the right is today's gross margin. Only counted deals are shown. The most recent deal shows its price only: the World Gold Council has not yet published the cost for its quarter. The scale is logarithmic so that a $30 deal and a $3,000 gross margin fit on one chart; equal distances mean equal ratios.</p></div>
 
-  <!-- HOW TO READ -->
-  <div class="htr an d5"><h3>HOW TO READ THIS CHART</h3><p>The <b style="color:var(--gold)">solid gold line</b> shows the benchmark (22.1% of margin). The <b>dark dashed line</b> connects what acquirers actually paid, quarter by quarter. Multi-transaction quarters are plotted as the quarter average to keep the chart legible &mdash; hover any dot to see the individual transactions inside it. The widening space between benchmark and actual is <b style="font-size:15px;letter-spacing:1px">THE GAP</b>. The <b style="color:var(--steel)">steel-blue dashed line</b> is the <b>Core Median ($93/oz)</b> &mdash; the quoted-value anchor for every Gold Gap calculation. The <b style="color:var(--gold)">dashed gold line</b> tracks gold spot from ~$1,800 to ~$4,900. The <b style="color:var(--green)">green shading</b> shows operating margin. The <b>dotted black line</b> is the empirical low-grade average: assets below 2 g/t were acquired at an average of $94/oz across ten Core transactions, almost exactly the Core Median. No high-grade line is drawn: only one Core transaction grades above 5 g/t, and one deal is not an average. The log scale compresses high values and expands the $40&ndash;$500 range where the gap lives.</p></div>
-
-  <!-- EV/oz INTERACTIVE CALCULATOR -->
-  <!-- v8.4: Gold Grid scan table REMOVED. The chart's named-transaction tooltips
-       and the calculator below are the unified surface for all readers.
-       Grid company snapshot lives in Grid Pulse only (avoids drift). -->
-
-
-  <div id="calculator" style="margin-top:20px;padding:20px 24px;background:white;border:2px solid var(--gold);border-radius:8px" class="an d5">
-    <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px">Where Does Your Company Sit?</div>
-    <div style="font-size:11px;color:var(--grey);margin-bottom:14px">Enter public market data to calculate EV/oz. Sources: <b>tmx.com</b>, <b>finance.yahoo.com</b>, company filings.</div>
-    <div style="font-size:12px;color:var(--navy);font-weight:600;margin-bottom:14px;padding:9px 13px;background:rgba(204,160,80,0.10);border-left:3px solid var(--gold);border-radius:0 4px 4px 0">&#9733; Press Calculate &mdash; your company plots as a star on the chart above.</div>
+  <div id="calculator" style="margin-top:20px;padding:20px 24px;background:white;border:2px solid var(--gold);border-radius:8px">
+    <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--navy);margin-bottom:4px">Where Does Your Company Sit?</div>
+    <div style="font-size:12px;color:var(--grey);margin-bottom:14px">Enter public market data to calculate enterprise value per ounce (EV/oz). Sources: <b>tmx.com</b>, <b>finance.yahoo.com</b>, company filings. This compares the market's price for a company's ounces with what acquirers paid in past deals. It is not a valuation.</div>
+    <div style="font-size:13px;color:var(--navy);font-weight:600;margin-bottom:14px;padding:9px 13px;background:rgba(204,160,80,0.10);border-left:3px solid var(--gold);border-radius:0 4px 4px 0">&#9733; Press Calculate: your company plots as a star on the chart above.</div>
     <div style="display:flex;gap:20px;flex-wrap:wrap">
-      <div style="flex:1;min-width:340px">
-        <!-- Currency toggle -->
+      <div style="flex:1;min-width:300px">
         <div style="margin-bottom:12px">
-          <label style="font-size:10px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:5px">Currency of share price &amp; financials</label>
-          <div style="display:flex;gap:0;border:1px solid var(--lgrey);border-radius:5px;overflow:hidden;width:fit-content">
+          <label style="font-size:11px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:5px">Currency of share price and financials</label>
+          <div style="display:flex;border:1px solid var(--lgrey);border-radius:5px;overflow:hidden;width:fit-content">
             <button id="btn_cad" onclick="setCur('CAD')" style="padding:7px 18px;font-size:12px;font-weight:700;font-family:'Source Sans 3',sans-serif;border:none;cursor:pointer;background:var(--navy);color:var(--gold);letter-spacing:1px">CAD</button>
             <button id="btn_usd" onclick="setCur('USD')" style="padding:7px 18px;font-size:12px;font-weight:700;font-family:'Source Sans 3',sans-serif;border:none;cursor:pointer;background:var(--paper);color:var(--footer);letter-spacing:1px">USD</button>
           </div>
-          <div id="fx_note" style="font-size:9px;color:var(--footer);margin-top:4px">Using CAD/USD = <span id="fx_display">0.73</span>. Result converted to USD for comparison with M&amp;A benchmarks.</div>
+          <div id="fx_note" style="font-size:11px;color:var(--footer);margin-top:4px">Using CAD to USD = <span id="fx_display"></span>. Change it if the rate has moved. The result is in USD, like the deal prices.</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:12px">
-          <div>
-            <label style="font-size:10px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px">Shares Outstanding</label>
-            <input type="text" id="ci_shares" placeholder="e.g. 150,000,000" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;font-family:'Source Sans 3',sans-serif;background:var(--paper);box-sizing:border-box">
-          </div>
-          <div>
-            <label style="font-size:10px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px" id="lbl_price">Share Price (CAD)</label>
-            <input type="text" id="ci_price" placeholder="e.g. 0.25" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;font-family:'Source Sans 3',sans-serif;background:var(--paper);box-sizing:border-box">
-          </div>
-          <div>
-            <label style="font-size:10px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px" id="lbl_cash">Cash on Hand (CAD $M)</label>
-            <input type="text" id="ci_cash" placeholder="e.g. 5.0" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;font-family:'Source Sans 3',sans-serif;background:var(--paper);box-sizing:border-box">
-          </div>
-          <div>
-            <label style="font-size:10px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px" id="lbl_debt">Total Debt (CAD $M)</label>
-            <input type="text" id="ci_debt" placeholder="e.g. 0" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;font-family:'Source Sans 3',sans-serif;background:var(--paper);box-sizing:border-box">
-          </div>
-          <div style="grid-column:span 2">
-            <label style="font-size:10px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px">Total Resource (oz gold)</label>
-            <input type="text" id="ci_resource" placeholder="e.g. 2,000,000" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;font-family:'Source Sans 3',sans-serif;background:var(--paper);box-sizing:border-box">
-          </div>
+          <div><label class="cl" style="font-size:11px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px">Shares outstanding</label><input type="text" id="ci_shares" placeholder="e.g. 150,000,000" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;background:var(--paper)"></div>
+          <div><label id="lbl_price" style="font-size:11px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px">Share price (CAD)</label><input type="text" id="ci_price" placeholder="e.g. 0.25" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;background:var(--paper)"></div>
+          <div><label id="lbl_cash" style="font-size:11px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px">Cash on hand (CAD $M)</label><input type="text" id="ci_cash" placeholder="e.g. 5.0" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;background:var(--paper)"></div>
+          <div><label id="lbl_debt" style="font-size:11px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px">Total debt (CAD $M)</label><input type="text" id="ci_debt" placeholder="e.g. 0" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;background:var(--paper)"></div>
+          <div style="grid-column:span 2"><label style="font-size:11px;color:var(--footer);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px">Total resource (oz gold, all categories)</label><input type="text" id="ci_resource" placeholder="e.g. 2,000,000" style="width:100%;padding:8px 10px;border:1px solid var(--lgrey);border-radius:5px;font-size:13px;background:var(--paper)"></div>
         </div>
-        <button onclick="calcEV()" style="padding:10px 28px;background:var(--navy);color:var(--gold);font-weight:700;font-size:12px;border:none;border-radius:6px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;font-family:'Source Sans 3',sans-serif">Calculate EV/oz</button>
+        <button onclick="calcEV()" style="padding:10px 28px;background:var(--navy);color:var(--gold);font-weight:700;font-size:12px;border:none;border-radius:6px;cursor:pointer;letter-spacing:1px;text-transform:uppercase">Calculate EV/oz</button>
         <div id="calc_result" style="margin-top:14px;display:none">
-          <div style="display:flex;align-items:center;gap:16px;padding:14px 18px;background:var(--cream);border-radius:8px;border:1px solid var(--gold)">
-            <div>
-              <div style="font-size:10px;color:var(--footer);text-transform:uppercase;letter-spacing:2px;margin-bottom:3px">Your EV/oz (USD)</div>
-              <div style="font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--navy)" id="calc_evoz">$0</div>
-            </div>
-            <div style="border-left:1px solid var(--gold);padding-left:16px">
-              <div id="calc_zone" style="font-size:11px;font-weight:600;margin-bottom:4px"></div>
-              <div id="calc_pct" style="font-size:12px;color:var(--grey)"></div>
-            </div>
+          <div style="display:flex;align-items:center;gap:16px;padding:14px 18px;background:var(--cream);border-radius:8px;border:1px solid var(--gold);flex-wrap:wrap">
+            <div><div style="font-size:11px;color:var(--footer);text-transform:uppercase;letter-spacing:2px;margin-bottom:3px">Your EV/oz (USD)</div><div style="font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--navy)" id="calc_evoz">$0</div></div>
+            <div style="border-left:1px solid var(--gold);padding-left:16px;max-width:360px"><div id="calc_zone" style="font-size:13px;font-weight:600;color:var(--navy)"></div></div>
           </div>
-          <div id="calc_breakdown" style="font-size:10px;color:var(--footer);margin-top:8px;line-height:1.6"></div>
-          <div id="calc_warning" style="display:none;font-size:10px;color:#C0392B;margin-top:6px;padding:6px 10px;background:#C0392B0A;border-radius:4px;line-height:1.5"></div>
+          <div id="calc_breakdown" style="font-size:11px;color:var(--footer);margin-top:8px;line-height:1.6"></div>
+          <div id="calc_warning" style="display:none;font-size:11px;color:#A8501F;margin-top:6px;padding:6px 10px;background:#C864320F;border-radius:4px;line-height:1.5"></div>
         </div>
       </div>
-      <div style="min-width:170px;text-align:center;padding:16px;background:var(--paper);border-radius:8px;border:1px solid var(--lgrey);align-self:flex-start">
-        <div style="font-size:10px;color:var(--footer);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px">Current Benchmark</div>
-        <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--gold)">$729<span style="font-size:14px;font-weight:400;color:var(--footer)">/oz</span></div>
-        <div style="font-size:10px;color:var(--footer);margin-top:4px">22.1% &times; $3,300 margin</div>
-        <div style="margin-top:10px;border-top:1px solid var(--lgrey);padding-top:10px">
-          <div style="font-size:10px;color:var(--footer);margin-bottom:4px">Core Median (D114)</div>
-          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--red)">$93<span style="font-size:12px;font-weight:400;color:var(--footer)">/oz</span></div>
-        </div>
-        <div style="margin-top:10px;border-top:1px solid var(--lgrey);padding-top:10px">
-          <div style="font-size:9px;color:var(--footer);margin-bottom:3px">Low-grade average</div>
-          <div style="font-size:11px;color:var(--navy);font-weight:600">&lt;2 g/t: $94/oz</div>
-          <div style="font-size:9px;color:var(--footer);margin-top:2px">10 Core transactions</div>
-        </div>
-        <div style="margin-top:10px;border-top:1px solid var(--lgrey);padding-top:10px">
-          <div style="font-size:8px;color:var(--footer);line-height:1.4">All benchmarks in USD.<br>Calculator converts CAD inputs.</div>
-        </div>
+      <div style="min-width:190px;text-align:center;padding:16px;background:var(--paper);border-radius:8px;border:1px solid var(--lgrey);align-self:flex-start">
+        <div style="font-size:11px;color:var(--footer);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px">Median price paid</div>
+        <div style="font-size:12px;color:var(--navy);margin-top:6px">2021 to 2023</div>
+        <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--navy)">about $<span class="v" data-k="pE"></span></div>
+        <div style="font-size:12px;color:var(--navy);margin-top:8px">Since 2024</div>
+        <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--navy)">about $<span class="v" data-k="pL"></span></div>
+        <div style="margin-top:10px;border-top:1px solid var(--lgrey);padding-top:10px;font-size:11px;color:var(--footer);line-height:1.4">Per ounce, USD.<br>All <span class="v" data-k="n"></span> counted deals: about $<span class="v" data-k="pA"></span>.</div>
       </div>
     </div>
   </div>
-  <script>
-  let _cur='CAD';
-  const _u2=new URLSearchParams(window.location.search);
-  const FX_CADUSD=_u2.get('fx')?parseFloat(_u2.get('fx')):0.73;
-  function setCur(c){
-    _cur=c;
-    document.getElementById('fx_display').textContent=FX_CADUSD.toFixed(2);
-    document.getElementById('btn_cad').style.background=c==='CAD'?'var(--navy)':'var(--paper)';
-    document.getElementById('btn_cad').style.color=c==='CAD'?'var(--gold)':'var(--footer)';
-    document.getElementById('btn_usd').style.background=c==='USD'?'var(--navy)':'var(--paper)';
-    document.getElementById('btn_usd').style.color=c==='USD'?'var(--gold)':'var(--footer)';
-    document.getElementById('lbl_price').textContent='Share Price ('+c+')';
-    document.getElementById('lbl_cash').textContent='Cash on Hand ('+c+' $M)';
-    document.getElementById('lbl_debt').textContent='Total Debt ('+c+' $M)';
-    document.getElementById('fx_note').style.display=c==='CAD'?'block':'none';
-  }
-  function parseNum(s){return parseFloat(s.replace(/[^0-9.\-]/g,''))||0;}
-  function calcEV(){
-    const sh=parseNum(document.getElementById('ci_shares').value);
-    const pr=parseNum(document.getElementById('ci_price').value);
-    const ca=parseNum(document.getElementById('ci_cash').value);
-    const de=parseNum(document.getElementById('ci_debt').value);
-    const re=parseNum(document.getElementById('ci_resource').value);
-    if(!sh||!pr||!re){alert('Please enter at least Shares, Price, and Resource.');return;}
-    const fx=_cur==='CAD'?FX_CADUSD:1.0;
-    const mcapLocal=sh*pr/1e6;
-    const evLocal=mcapLocal-ca+de;
-    const mcapUSD=mcapLocal*fx;
-    const evUSD=evLocal*fx;
-    const evoz=re>0?evUSD*1e6/re:0;
-    const pct=(evoz/729*100).toFixed(1);
-    const warn=document.getElementById('calc_warning');
-    if(evUSD<=0){
-      document.getElementById('calc_evoz').textContent='$'+Math.round(evoz);
-      warn.style.display='block';
-      if(evUSD<0) warn.textContent='Negative EV: This company has more cash than its market cap plus debt. The stock trades below net cash — meaning the market values the mining assets at less than zero. This is extremely rare but does occur for distressed juniors.';
-      else warn.textContent='Zero EV: Cash on hand exactly equals market cap plus debt. The market is assigning zero value to the mining assets themselves.';
-    } else {
-      warn.style.display='none';
-    }
-    document.getElementById('calc_evoz').textContent='$'+Math.round(evoz);
-    /* v8.15: three zones. The high-grade threshold is withdrawn with the high-grade line. */
-    let zone='',zoneColor='';
-    if(evoz<94){zone='Below low-grade M&A avg (<$94)';zoneColor='#C0392B';}
-    else if(evoz<=729){zone='Between low-grade M&A avg and benchmark ($94–$729)';zoneColor='#8B6914';}
-    else{zone='Above benchmark ($729+)';zoneColor='#27AE60';}
-    document.getElementById('calc_zone').innerHTML='<span style="color:'+zoneColor+';padding:2px 8px;background:'+zoneColor+'18;border-radius:3px">'+zone+'</span>';
-    document.getElementById('calc_pct').textContent=pct+'% of $729 benchmark';
-    let bk='Market Cap: ';
-    if(_cur==='CAD') bk+='C$'+mcapLocal.toFixed(1)+'M (US$'+mcapUSD.toFixed(1)+'M)';
-    else bk+='US$'+mcapUSD.toFixed(1)+'M';
-    bk+=' · EV: US$'+evUSD.toFixed(1)+'M · Resource: '+(re/1e6).toFixed(2)+' Moz · EV/oz: US$'+Math.round(evoz);
-    document.getElementById('calc_breakdown').textContent=bk;
-    document.getElementById('calc_result').style.display='block';
-    /* Plot star on chart */
-    const li=Q.length-1;
-    const ds=chart.data.datasets[5];
-    if(evoz>0&&evoz<6000){
-      ds.data[li]=Math.round(evoz);
-      ds.pointRadius=Q.map((_,i)=>i===li?14:0);
-    } else {
-      ds.data[li]=null;
-      ds.pointRadius=Q.map(()=>0);
-    }
-    chart.update();
-    document.querySelector('.cw').scrollIntoView({behavior:'smooth',block:'center'});
-  }
-  /* Live comma formatting for large number inputs */
-  function fmtComma(el){
-    el.addEventListener('input',function(){
-      const pos=this.selectionStart;
-      const oldLen=this.value.length;
-      const raw=this.value.replace(/[^0-9.\-]/g,'');
-      const parts=raw.split('.');
-      parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
-      this.value=parts.join('.');
-      const newLen=this.value.length;
-      this.setSelectionRange(pos+(newLen-oldLen),pos+(newLen-oldLen));
-    });
-  }
-  fmtComma(document.getElementById('ci_shares'));
-  fmtComma(document.getElementById('ci_resource'));
-  fmtComma(document.getElementById('ci_cash'));
-  fmtComma(document.getElementById('ci_debt'));
-  /* Init FX display */
-  document.getElementById('fx_display').textContent=FX_CADUSD.toFixed(2);
-  </script>
 
-  <!-- CTA BAR: v8.13 EVERGREEN PAID CTA
-       Founding window closed Sep 3, 2026 (100 seats or 30 days). Founding line dropped and the
-       primary button relabelled, per the instruction this comment carried from v8.7. -->
-  <div style="margin-top:24px;padding:26px 28px;background:var(--navy);border-radius:8px;border:2px solid var(--gold);text-align:center;position:relative;overflow:hidden" class="an d6">
+  <div style="margin-top:24px;padding:26px 28px;background:var(--navy);border-radius:8px;border:2px solid var(--gold);text-align:center">
     <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--gold);letter-spacing:0.3px;margin-bottom:8px;line-height:1.2">The Gold Grid &middot; Independent Grid Selection</div>
-    <div style="font-size:13.5px;color:var(--cream);line-height:1.6;margin:0 auto 18px;max-width:620px">Independent Grid Selection scoring. Monthly Grid Pulse. Position alerts. Methodology deep-dives. Built on the framework above.</div>
+    <div style="font-size:14px;color:var(--cream);line-height:1.6;margin:0 auto 18px;max-width:620px">Independent Grid Selection scoring. Monthly Grid Pulse. Position alerts. Methodology deep-dives. Built on the measurements above.</div>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-      <a href="https://gilbertanalytics.substack.com" target="_blank" rel="noopener" style="display:inline-block;padding:11px 24px;background:var(--gold);color:var(--navy);font-weight:700;font-size:12px;text-decoration:none;border-radius:5px;letter-spacing:1.5px;text-transform:uppercase;font-family:'Source Sans 3',sans-serif">Upgrade to Paid</a>
-      <a href="https://gilbertanalytics.substack.com" target="_blank" rel="noopener" style="display:inline-block;padding:11px 24px;background:transparent;color:var(--gold);font-weight:700;font-size:12px;text-decoration:none;border-radius:5px;letter-spacing:1.5px;text-transform:uppercase;font-family:'Source Sans 3',sans-serif;border:1.5px solid var(--gold)">Subscribe Free</a>
+      <a href="https://gilbertanalytics.substack.com" target="_blank" rel="noopener" style="display:inline-block;padding:11px 24px;background:var(--gold);color:var(--navy);font-weight:700;font-size:12px;text-decoration:none;border-radius:5px;letter-spacing:1.5px;text-transform:uppercase">Upgrade to Paid</a>
+      <a href="https://gilbertanalytics.substack.com" target="_blank" rel="noopener" style="display:inline-block;padding:11px 24px;background:transparent;color:var(--gold);font-weight:700;font-size:12px;text-decoration:none;border-radius:5px;letter-spacing:1.5px;text-transform:uppercase;border:1.5px solid var(--gold)">Subscribe Free</a>
     </div>
   </div>
 
-  <!-- Q&A SECTION -->
-  <div class="qa an d6">
+  <div class="qa">
     <h3>FREQUENTLY ASKED QUESTIONS</h3>
-    <div class="qa-item">
-      <div class="qa-q">What does the grade line ($94/oz) represent?</div>
-      <div class="qa-a">It is an empirical value &mdash; the average of what acquirers actually paid in the ten Core Tier-1 transactions on deposits grading below 2 g/t. It is not modeled or theoretical. If a company trades below $94/oz, the market is pricing it below what acquirers have historically paid for the low-grade assets in the database. The chart does not show a high-grade line: only one Core transaction grades above 5 g/t, and a single deal is not an average. The line returns when a second qualifying transaction enters the database.</div>
-    </div>
-    <div class="qa-item">
-      <div class="qa-q">Doesn&rsquo;t the Gold Gap Index ignore grade?</div>
-      <div class="qa-a">No. Grade is recorded for every transaction, and the grade line is calculated from individual deals, not from quarter-averaged dots. Ten of the twelve Core transactions grade below 2 g/t; they averaged $94/oz, almost exactly the $93/oz Core Median. Only one Core transaction grades above 5 g/t (Osisko Mining&rsquo;s 50% Windfall stake, $119/oz). That is too few to measure a high-grade premium, so the chart does not claim one.</div>
-    </div>
-    <div class="qa-item">
-      <div class="qa-q">What about project stage? A Feasibility asset should trade higher than Exploration.</div>
-      <div class="qa-a">Stage matters &mdash; but compression operates across stages. Augusta Gold (Feasibility, 2025) was acquired at $69/oz. Coeur Mining (resource, no study, 2022) was acquired at $167/oz. Marathon Gold (Development, 2023) was acquired at $93/oz. Across stages, the gap holds.</div>
-    </div>
-    <div class="qa-item">
-      <div class="qa-q">Why a small sample?</div>
-      <div class="qa-a">The database includes only transactions that meet a strict scope: 0.3&ndash;7.0 Moz, pre-production, Tier-1 jurisdictions, arms-length, 2021&ndash;present. Transactions outside scope &mdash; producing mines, polymetallic assets, non-Tier-1 jurisdictions, deals whose price is mostly contingent on future milestones &mdash; are excluded with documented reasons. Where part of a price is contingent, only the upfront cash counts. We do not pad the sample to inflate it. The database grows as new qualifying deals close and is updated continuously.</div>
-    </div>
-    <div class="qa-item">
-      <div class="qa-q">Is EV/oz the same as what acquirers paid per ounce?</div>
-      <div class="qa-a">M&amp;A transaction prices reflect equity consideration (what the acquirer paid for shares). EV/oz adjusts for cash and debt on the balance sheet. For pre-production juniors with minimal debt, the difference is typically small. EV/oz is the industry-standard metric used by institutional analysts and is what the calculator above produces. The M&amp;A database uses equity-based pricing, which closely approximates EV for the companies in our universe.</div>
-    </div>
-    <div class="qa-item">
-      <div class="qa-q">Why are some quarters plotted as a single dot when there are two transactions?</div>
-      <div class="qa-a">For visual clarity. Multi-transaction quarters are plotted as the quarter average so the chart stays legible. The dot is a visual convention only &mdash; the grade line average is calculated from individual transactions, not from quarter-averaged dots, and the Core Median ($93/oz) is held at the figure used in Gold Grid scoring. Hover any dot to see the individual transactions inside it.</div>
-    </div>
+    <div class="qa-item"><div class="qa-q">What is the gross margin per ounce?</div><div class="qa-a">The gold price minus the all-in sustaining cost (AISC), the industry's standard measure of what it costs to produce an ounce and keep the mine running. Each deal uses the World Gold Council's global average AISC for its own quarter. AISC already includes mine-site royalties and taxes per ounce sold. It does not include the cost to build a mine, the company's income taxes, time or risk, so the gross margin and the price paid are not expected to be equal.</div></div>
+    <div class="qa-item"><div class="qa-q">Which deals are counted?</div><div class="qa-a">Acquisitions of gold companies or projects not yet in production, in Canada, the United States and Australia, announced since 2021, under written counting rules. Ounces come from the target company's own published estimate, or an estimate published with the deal, all categories, Inferred included. There is no size limit. Where part of a price depends on future milestones, only the upfront payment counts. <span class="v" data-k="n"></span> deals are counted today.</div></div>
+    <div class="qa-item"><div class="qa-q">Are there deals the chart leaves out?</div><div class="qa-a">Yes. Five deals are recorded in the database but not counted, and the chart does not show them. Each has a written reason: no resource estimate existed on the deal day (Great Bear, 2021); a land purchase covering several properties, where the ounces cover only one and part of the price is conditional (Crown Sterling, 2022); the same project was already counted at an earlier deal (the 2024 Osisko Mining buyout); and a project sold by a producing company to a smaller one, where the price shows what a producer accepts to leave rather than what a buyer pays to get ounces (Big Springs and Northumberland, 2026).</div></div>
+    <div class="qa-item"><div class="qa-q">Why medians, and why two periods?</div><div class="qa-a">A median is the middle deal, so one unusually high or low price cannot move it much. The two periods, 2021 to 2023 and since 2024, are the split the Gold Gap record has used since the deal review of November 2026. The gross margin median since 2024 rests on <span class="v" data-k="lateGmN"></span> of the <span class="v" data-k="lateN"></span> deals: the World Gold Council has not yet published the cost for the quarter of the most recent one.</div></div>
+    <div class="qa-item"><div class="qa-q">Does this chart say what an ounce is worth, or that the gap will close?</div><div class="qa-a">No. It shows two measured numbers. It does not say what an ounce in the ground is worth, that acquirers are wrong, or that the distance between the two numbers will narrow. The open question for an investor: will acquirers catch up, or will gold come down?</div></div>
+    <div class="qa-item"><div class="qa-q">Why did this chart change in December 2026?</div><div class="qa-a">Every deal in the database was reviewed one at a time in November 2026. Ounces are now taken from each company's own published estimate, and each deal carries the cost of its own quarter. The earlier chart's benchmark line, built as a fixed share of the gross margin, and its single held median of $93 are retired. The chart now shows only measured numbers.</div></div>
+    <div class="qa-item"><div class="qa-q">Is EV/oz the same as what acquirers paid per ounce?</div><div class="qa-a">Close, not identical. Deal prices are the equity price the acquirer paid. EV/oz, which the calculator produces, adjusts the market value for cash and debt. For companies not yet in production with little debt the difference is usually small.</div></div>
   </div>
 
-  <!-- NOTES -->
-  <div class="nts">The Gold Gap Index tracks the aggregate compression in M&amp;A premiums relative to operating margins. Benchmark uses gross operating margin (gold price minus AISC). AISC is the World Gold Council standard and includes mine-site royalties and taxes per ounce sold. Net cash flow to equity varies by project structure: IBA / First Nations participation, sustaining capex, and corporate taxes are project-specific. The Gold Gap Index is a macro market indicator &mdash; individual transactions reflect project-specific factors including grade, stage, and infrastructure. The systemic pattern across these variables is the signal. Gold (XAU/USD): each quarterly point is the average of that quarter&rsquo;s trading-day prices (Investing.com for 2021&ndash;2025, Alpha Vantage from 2026); the final point is the latest TradingView daily close. AISC: $1,300/oz (2021&ndash;2023), $1,600/oz (2024&ndash;2025), $1,700/oz (2026+) per WGC/GA benchmarks. Core Tier: 0.3&ndash;7.0 Moz, pre-production (Exploration through Feasibility), Tier-1 jurisdictions, arms-length. Multi-transaction quarters are plotted as the quarter average for visual clarity; the grade line computes from individual transactions; the Core Median is held at the figure used in Gold Grid scoring. Grade line: &lt;2 g/t avg $94/oz from 10 Core transactions; no &gt;5 g/t line is drawn while only one Core transaction grades above 5 g/t. Cipher baseline from Cipher Research (253 transactions, 1990&ndash;2013). Single logarithmic scale.</div>
+  <div class="nts" id="notes"></div>
   <div class="disc"><b>Disclosure</b> &nbsp;The author may hold long-term share positions in companies covered by The Gold Grid, including any company a reader plots using the calculator above. Share ownership only (no options, warrants, or derivatives), and no advisory, consulting, employment, or compensated relationship with any company shown. Full disclosures at <a href="https://gilbertanalytics.substack.com/about">gilbertanalytics.substack.com/about</a>. Not investment advice.</div>
-  <div class="cpr">&copy; 2026 Gilbert Analytics. All Rights Reserved. | Confidential | Not Investment Advice</div>
+  <div class="cpr">&copy; 2026 Gilbert Analytics. All Rights Reserved. | Not Investment Advice</div>
 </div>
 
 <script>
-/* Locked parameters — D114 + MTH-022 (latest) */
-const MED=0.221;          /* Baseline multiple, 22.1% */
-const CORE_MED=93;        /* Core Median Quoted Value (D114 canonical) */
-const AISC=1700;          /* Era boundary 2026+ */
-const BENCH=729;          /* $3,300 × 22.1% */
-const _u=new URLSearchParams(window.location.search);
-const _gp=_u.get('gold')?parseFloat(_u.get('gold')):null;
+const D = {"source":"GA_MA_Database_v8_61_20261203.xlsx","close":{"gold":3794.89,"date":"2026-12-04","x":2026.9233},"today_aisc":1930,"today_aisc_label":"Q2 2026","today_gm":1864.89,"counted_n":15,"early_n":6,"late_n":9,"late_gm_n":8,"med_price_all":69,"med_price_early":79.5,"med_price_late":68,"med_gm_early":633.0,"med_gm_late":2473.8450000000003,"med_share_early":0.14515476258336651,"med_share_late":0.0332450419463487,"counted":[{"n":17,"target":"Battle North Gold","acquirer":"Evolution Mining","asset":"Bateman (Red Lake)","where":"Canada (ON)","stage":"Feasibility","moz":1.368,"price":201,"date":"2021-03-14","x":2021.1973,"gold":1726.958,"aisc":1048,"gm":678.958,"share":0.296041875933416,"tier":"Core"},{"n":1,"target":"Corvus Gold","acquirer":"AngloGold Ashanti","asset":"North Bullfrog","where":"USA (NV)","stage":"PEA","moz":4.246,"price":106,"date":"2021-09-13","x":2021.6986,"gold":1793,"aisc":1131,"gm":662,"share":0.16012084592145,"tier":"Core"},{"n":3,"target":"Gold Standard Ventures","acquirer":"Orla Mining","asset":"South Railroad","where":"USA (NV)","stage":"Feasibility","moz":2.706,"price":69,"date":"2022-06-13","x":2022.4466,"gold":1819,"aisc":1289,"gm":530,"share":0.130188679245283,"tier":"Core"},{"n":5,"target":"Sabina Gold & Silver","acquirer":"B2Gold","asset":"Back River","where":"Canada (NU)","stage":"Development","moz":9.177,"price":90,"date":"2023-02-13","x":2023.1178,"gold":1853,"aisc":1358,"gm":495,"share":0.181818181818182,"tier":"Core"},{"n":6,"target":"Osisko Mining (50% JV)","acquirer":"Gold Fields","asset":"Windfall","where":"Canada (QC)","stage":"Feasibility","moz":3.694,"price":60,"date":"2023-05-02","x":2023.3315,"gold":2016,"aisc":1315,"gm":701,"share":0.0855920114122682,"tier":"Core"},{"n":8,"target":"Marathon Gold","acquirer":"Calibre Mining","asset":"Valentine","where":"Canada (NL)","stage":"Development","moz":5.055,"price":50,"date":"2023-11-13","x":2023.8658,"gold":1946,"aisc":1342,"gm":604,"share":0.0827814569536424,"tier":"Core"},{"n":10,"target":"De Grey Mining","acquirer":"Northern Star","asset":"Hemi","where":"Australia (WA)","stage":"DFS","moz":13.584,"price":240,"date":"2024-12-02","x":2024.918,"gold":2639,"aisc":1438,"gm":1201,"share":0.199833472106578,"tier":"Core"},{"n":7,"target":"O3 Mining","acquirer":"Agnico Eagle","asset":"Marban","where":"Canada (QC)","stage":"Feasibility","moz":3.257,"price":44,"date":"2024-12-12","x":2024.9454,"gold":2681,"aisc":1438,"gm":1243,"share":0.0353982300884956,"tier":"Core"},{"n":11,"target":"Augusta Gold","acquirer":"AngloGold Ashanti","asset":"Reward-Bullfrog","where":"USA (NV)","stage":"Feasibility","moz":1.9263,"price":58,"date":"2025-07-16","x":2025.537,"gold":3347,"aisc":1605,"gm":1742,"share":0.0332950631458094,"tier":"Core"},{"n":12,"target":"Northern Superior","acquirer":"IAMGOLD","asset":"Philibert-Chevrier-Croteau","where":"Canada (QC)","stage":"Post-43-101","moz":3.043,"price":88,"date":"2025-10-20","x":2025.8,"gold":4357,"aisc":1706,"gm":2651,"share":0.033195020746888,"tier":"Core"},{"n":18,"target":"Probe Gold","acquirer":"Fresnillo plc","asset":"Novador","where":"Canada (QC)","stage":"PEA","moz":10.0057,"price":56,"date":"2025-10-31","x":2025.8301,"gold":4002.69,"aisc":1706,"gm":2296.69,"share":0.0243829162838694,"tier":"Core"},{"n":13,"target":"Fokus Mining","acquirer":"Gold Candle","asset":"Galloway (Abitibi)","where":"Canada (QC)","stage":"Post-43-101","moz":1.42,"price":34,"date":"2026-02-12","x":2026.1151,"gold":4920,"aisc":1785,"gm":3135,"share":0.0108452950558214,"tier":"Core"},{"n":14,"target":"Magnetic Resources","acquirer":"Genesis Mineral","asset":"Lady Julie Gold Project","where":"Australia ","stage":"DFS","moz":2.42,"price":187,"date":"2026-02-16","x":2026.126,"gold":5042.2,"aisc":1785,"gm":3257.2,"share":0.0574112734864301,"tier":"Core"},{"n":15,"target":"Liberty Gold Corp.","acquirer":"Heliostar Metals","asset":"Goldstrike","where":"USA (UT)","stage":"PEA","moz":1.065,"price":68,"date":"2026-03-23","x":2026.2219,"gold":4469,"aisc":1785,"gm":2684,"share":0.0253353204172876,"tier":"Core"},{"n":20,"target":"Ausgold Limited (ASX: AUC)","acquirer":"OceanaGold Corporation (TSX/NYSE: OGC)","asset":"Katanning","where":"Australia (WA)","stage":"DFS","moz":2.443,"price":225,"date":"2026-08-17","x":2026.6247,"gold":4417.307,"aisc":null,"gm":null,"share":null,"tier":"Core"}],"separate":[{"n":2,"target":"Great Bear Resources","acquirer":"Kinross Gold","asset":"Dixie","where":"Canada (ON)","stage":"Exploration","moz":5.027,"price":283,"date":"2021-12-08","x":2021.9342,"gold":1784,"aisc":1129,"gm":655,"share":0.43206106870229,"tier":"Shown separately"},{"n":4,"target":"Coeur Mining","acquirer":"AngloGold Ashanti","asset":"Crown Sterling","where":"USA (NV)","stage":"Post-43-101","moz":0.914,"price":164,"date":"2022-09-19","x":2022.7151,"gold":1676,"aisc":1289,"gm":387,"share":0.423772609819121,"tier":"Shown separately"},{"n":9,"target":"Osisko Mining (Buyout)","acquirer":"Gold Fields","asset":"Windfall","where":"Canada (QC)","stage":"Feasibility","moz":3.694,"price":426,"date":"2024-08-12","x":2024.612,"gold":2472,"aisc":1456,"gm":1016,"share":0.419291338582677,"tier":"Shown separately"},{"n":19,"target":"Capricorn Metals (Big Springs Projects Pty Ltd)","acquirer":"Sentinel Metals (ASX: SNM)","asset":"Big Springs","where":"USA (NV)","stage":"Post-43-101","moz":1.0141,"price":9,"date":"2026-07-02","x":2026.4986,"gold":4122.75,"aisc":null,"gm":null,"share":null,"tier":"Shown separately"},{"n":16,"target":"Newmont Corporation (subsidiaries)","acquirer":"StrikePoint Gold Inc. (TSXV: SKP)","asset":"Northumberland (Walker Lane)","where":"USA (NV)","stage":"Post-43-101","moz":4.228,"price":17,"date":"2026-08-18","x":2026.6274,"gold":4333.41,"aisc":null,"gm":null,"share":null,"tier":"Shown separately"}],"gold_q":[{"q":"Q1'21","x":2021.125,"gold":1796},{"q":"Q2'21","x":2021.375,"gold":1814},{"q":"Q3'21","x":2021.625,"gold":1790},{"q":"Q4'21","x":2021.875,"gold":1796},{"q":"Q1'22","x":2022.125,"gold":1878},{"q":"Q2'22","x":2022.375,"gold":1873},{"q":"Q3'22","x":2022.625,"gold":1727},{"q":"Q4'22","x":2022.875,"gold":1732},{"q":"Q1'23","x":2023.125,"gold":1891},{"q":"Q2'23","x":2023.375,"gold":1977},{"q":"Q3'23","x":2023.625,"gold":1926},{"q":"Q4'23","x":2023.875,"gold":1978},{"q":"Q1'24","x":2024.125,"gold":2071},{"q":"Q2'24","x":2024.375,"gold":2337},{"q":"Q3'24","x":2024.625,"gold":2476},{"q":"Q4'24","x":2024.875,"gold":2661},{"q":"Q1'25","x":2025.125,"gold":2862},{"q":"Q2'25","x":2025.375,"gold":3288},{"q":"Q3'25","x":2025.625,"gold":3458},{"q":"Q4'25","x":2025.875,"gold":4158},{"q":"Q1'26","x":2026.125,"gold":4866.44},{"q":"Q2'26","x":2026.375,"gold":4522.8},{"q":"Q3'26","x":2026.625,"gold":4264.08}],"gm_ratio":3.9081279620853087,"db_cells":{"H46":79.5,"H47":68,"H48":69,"H49":0.145154762583367,"H50":0.0332450419463487}};
+const VERSION = "v8.19";
+const FX_DEFAULT = 0.7;
 
-const Q=["Q1'21","Q2'21","Q3'21","Q4'21","Q1'22","Q2'22","Q3'22","Q4'22","Q1'23","Q2'23","Q3'23","Q4'23","Q1'24","Q2'24","Q3'24","Q4'24","Q1'25","Q2'25","Q3'25","Q4'25","Q1'26","Q2'26","Q3'26","Oct 30"];
-const G=[1796,1814,1790,1796,1878,1873,1727,1732,1891,1977,1926,1978,2071,2337,2476,2661,2862,3288,3458,4158,4866.44,4522.80,4264.08,3875.19];
-const AI=[1300,1300,1300,1300,1300,1300,1300,1300,1300,1300,1300,1300,1600,1600,1600,1600,1600,1600,1600,1600,1700,1700,1700,1700];
-if(_gp)G[G.length-1]=_gp;
-let M=G.map((g,i)=>g-AI[i]);
-let B=M.map(m=>Math.round(MED*m));
-
-/* TX = chart-bar values (quarter-averaged where multi-transaction)
-   Per MA DB v8.41 Chart Inclusion column AD + GGI Chart Specification block (R67-R80)
-   10 dots representing 12 transactions; Sabina, Osisko Buyout, De Grey, Liberty all excluded.
-   Q1'22 = (Corvus $103 + Great Bear $282) / 2 = $192.50  (v8.15: Great Bear re-based to Kinross's Feb 2023 resource, D447)
-   Q1'26 = (Fokus $33 + Magnetic $202) / 2 = $117.50 */
-const TX={4:192.5, 5:77, 6:167, 9:119, 11:93, 15:85, 18:69, 19:89, 20:117.5, 22:17};
-
-/* TI = individual transactions inside each quarter (tooltip detail). pct = MA DB col X Gold Gap % */
-const TI={
-  4:[{n:'Corvus',p:103,pct:20.04},{n:'Great Bear',p:282,pct:53.71}],
-  5:[{n:'Gold Standard Ventures',p:77,pct:14.84}],
-  6:[{n:'Coeur Mining',p:167,pct:44.41}],
-  9:[{n:'Osisko Mining (50% JV)',p:119,pct:16.62}],
-  11:[{n:'Marathon Gold',p:93,pct:14.40}],
-  15:[{n:'O3 Mining',p:85,pct:7.86}],
-  18:[{n:'Augusta Gold',p:69,pct:3.9496}],
-  19:[{n:'Northern Superior',p:89,pct:3.23}],
-  20:[{n:'Fokus Mining',p:33,pct:1.02},{n:'Magnetic Resources',p:202,pct:6.04}],
-  22:[{n:'StrikePoint / Northumberland (upfront cash only)',p:17,pct:0.6456,note:'upfront cash only; $28 incl. contingent'}]
+const r5 = v => Math.round(v/5)*5;
+const r10 = v => Math.round(v/10)*10;
+const fmt = v => Math.round(v).toLocaleString('en-US');
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dlabel = s => { const [y,m,d]=s.split('-').map(Number); return MON[m-1]+' '+d+', '+y; };
+const K = {
+  n: D.counted_n, lateN: D.late_n, lateGmN: D.late_gm_n,
+  pE: Math.round(D.med_price_early), pL: Math.round(D.med_price_late), pA: Math.round(D.med_price_all),
+  gmE: fmt(r10(D.med_gm_early)), gmL: fmt(r10(D.med_gm_late))
 };
+document.querySelectorAll('.v').forEach(el => { el.textContent = K[el.dataset.k]; });
+document.getElementById('hdrd').textContent = dlabel(D.close.date).toUpperCase() + ' CLOSE · ' + VERSION;
+document.getElementById('ratio').textContent = ['zero','one','two','three','four','five','six'][Math.round(D.gm_ratio)] || Math.round(D.gm_ratio);
+document.getElementById('c1').textContent = fmt(r5(D.today_gm));
+document.getElementById('c1s').innerHTML = 'Gold $' + fmt(D.close.gold) + ' (' + dlabel(D.close.date) + ' close) minus AISC $' + fmt(D.today_aisc) + ' (World Gold Council, ' + D.today_aisc_label + ', the latest published)';
+document.getElementById('c2').textContent = K.pA;
+document.getElementById('c2s').textContent = 'Median of all ' + D.counted_n + ' counted deals since 2021';
+document.getElementById('c2n').textContent = 'About $' + K.pE + ' (2021 to 2023) · about $' + K.pL + ' (since 2024)';
+document.getElementById('c3a').textContent = Math.round(D.med_share_early*100);
+document.getElementById('c3b').textContent = Math.round(D.med_share_late*100);
+document.getElementById('notes').innerHTML =
+  '<b>Method and sources.</b> Price paid per ounce: equity price paid divided by the target\'s own published ounces, all categories, from the Gilbert Analytics M&amp;A Database (as updated ' + dlabel(D.source.match(/(\d{4})(\d{2})(\d{2})\.xlsx$/).slice(1).join('-')) + '). '
+ + 'Gross margin per ounce: the gold price on the announcement day minus the World Gold Council\'s global average all-in sustaining cost for that quarter, using the figure the Council last stated in writing; left blank where the quarter is not yet published. '
+ + 'Gross margin today: the ' + dlabel(D.close.date) + ' gold close of $' + D.close.gold.toLocaleString('en-US',{minimumFractionDigits:2}) + ' minus $' + fmt(D.today_aisc) + ', the World Gold Council\'s ' + D.today_aisc_label + ' average (Gold Demand Trends Q3 2026, Supply section). '
+ + 'AISC is the World Gold Council standard and includes mine-site royalties and taxes per ounce sold. Net cash flow to equity varies by project structure: IBA / First Nations participation and corporate taxes are project-specific, and the cost to build a mine is not in AISC. '
+ + 'Gold line: each quarterly point is the average of that quarter\'s trading-day prices (Investing.com for 2021 to 2025, Alpha Vantage from 2026); the last point is the latest daily close. '
+ + 'Medians use individual deals. The share of gross margin is a record of past deals, not a rule. All figures USD. Single logarithmic scale.';
 
-/* C = carry-forward line for the dashed Actual trend */
-let C=new Array(Q.length).fill(null);let lk=null;
-for(let i=0;i<Q.length;i++){if(TX[i]!==undefined)lk=TX[i];C[i]=lk;}
+/* ---------- datasets ---------- */
+const C = D.counted, S = D.separate;
+const gold = D.gold_q.map(p => ({x:p.x, y:p.gold, lbl:p.q})).concat([{x:D.close.x, y:D.close.gold, lbl:dlabel(D.close.date)+' close'}]);
+const priceDots = C.map(c => ({x:c.x, y:c.price, d:c}));
+const gmDots = C.filter(c => c.gm !== null && c.gm !== undefined).map(c => ({x:c.x, y:c.gm, d:c}));
+const today = [{x:D.close.x, y:D.today_gm}];
+const NAME = c => {
+  if (c.target.startsWith('Newmont')) return 'Northumberland (Newmont, sold to StrikePoint Gold)';
+  if (c.target.startsWith('Capricorn')) return 'Big Springs (Capricorn Metals, sold to Sentinel Metals)';
+  if (c.target.startsWith('Coeur')) return 'Crown Sterling (Coeur Mining, sold to AngloGold Ashanti)';
+  return c.target.replace(/ \(ASX: [A-Z]+\)/,'') + ' (acquired by ' + c.acquirer.replace(/ \((TSX|ASX)[^)]*\)/,'').trim() + ')';
+};
+const xEnd = D.close.x;
+/* Median labels (Alain, Dec 6 2026): each names its period. The 2021-2023 labels sit just right of where
+   their lines end, in the gap before the first later deal; the since-2024 labels sit in the right margin
+   beside their lines, stacked with the gold and today labels so nothing overlaps. */
+const MED = [
+  {x0:2021.0, x1:2024.0, y:D.med_gm_early,    col:'#2E7D32', l1:'about $'+K.gmE, l2:'2021 to 2023', side:'end', pos:'mid'},
+  {x0:2024.0, x1:xEnd,   y:D.med_gm_late,     col:'#2E7D32', l1:'about $'+K.gmL, l2:'since 2024',   side:'right'},
+  {x0:2021.0, x1:2024.0, y:D.med_price_early, col:'#162A4A', l1:'about $'+K.pE,  l2:'2021 to 2023', side:'end', pos:'above'},
+  {x0:2024.0, x1:xEnd,   y:D.med_price_late,  col:'#162A4A', l1:'about $'+K.pL,  l2:'since 2024',   side:'right'}
+];
 
-const ctx=document.getElementById('gc').getContext('2d');
-const benchGrad=ctx.createLinearGradient(0,0,0,540);
-benchGrad.addColorStop(0,'rgba(204,160,80,0.55)');benchGrad.addColorStop(1,'rgba(204,160,80,0.15)');
-const marginGrad=ctx.createLinearGradient(0,0,0,540);
-marginGrad.addColorStop(0,'rgba(46,125,50,0.25)');marginGrad.addColorStop(1,'rgba(46,125,50,0.06)');
-
-const chart=new Chart(ctx,{
-  type:'line',
-  data:{labels:Q,datasets:[
-    {label:'Margin',data:M,fill:true,backgroundColor:marginGrad,borderColor:'transparent',pointRadius:0,tension:0.3,order:6},
-    {label:'Benchmark',data:B,fill:true,backgroundColor:benchGrad,borderColor:'#CCA050',borderWidth:2.5,pointRadius:0,tension:0.3,order:5},
-    {label:'Actual',data:C,fill:false,borderColor:'#162A4A',borderWidth:2.5,borderDash:[8,4],pointRadius:0,tension:0,spanGaps:true,order:3},
-    {label:'Txns',data:Q.map((_,i)=>TX[i]!==undefined?TX[i]:null),fill:false,borderColor:'transparent',showLine:false,
-     pointRadius:Q.map((_,i)=>TX[i]!==undefined?7:0),
-     pointBackgroundColor:Q.map((_,i)=>i===22?'#C0392B':'#162A4A'),
-     pointBorderColor:'#CCA050',pointBorderWidth:2.5,
-     pointHoverRadius:10,pointHoverBorderWidth:3,order:1},
-    {label:'Gold',data:[...G],fill:false,borderColor:'#CCA050',borderWidth:2,borderDash:[6,3],
-     pointRadius:Q.map((_,i)=>i===Q.length-1?7:0),
-     pointBackgroundColor:'#CCA050',pointBorderColor:'#FFFFFF',pointBorderWidth:2,
-     tension:0.3,order:4},
-    {label:'YourEV',data:new Array(Q.length).fill(null),fill:false,borderColor:'transparent',showLine:false,
-     pointRadius:Q.map(()=>0),pointStyle:'star',
-     pointBackgroundColor:'#27AE60',pointBorderColor:'#1B7A3A',pointBorderWidth:1.5,
-     pointRotation:0,order:0}
+const ctx = document.getElementById('gc').getContext('2d');
+const chart = new Chart(ctx, {
+  type:'scatter',
+  data:{datasets:[
+    {label:'Gold', type:'line', data:gold, borderColor:'#CCA050', borderWidth:2, borderDash:[6,3], tension:0.3,
+     pointRadius:gold.map((_,i)=>i===gold.length-1?6:0), pointBackgroundColor:'#CCA050', pointBorderColor:'#fff', pointBorderWidth:2, order:5},
+    {label:'Gross margin', data:gmDots, pointStyle:'rectRot', pointRadius:7, pointHoverRadius:10, backgroundColor:'#2E7D32', borderColor:'#fff', borderWidth:1.5, order:2},
+    {label:'Price paid', data:priceDots, pointRadius:7, pointHoverRadius:10, backgroundColor:'#162A4A', borderColor:'#CCA050', borderWidth:2.5, order:1},
+    {label:'Today', data:today, pointStyle:'rectRot', pointRadius:11, pointHoverRadius:13, backgroundColor:'#2E7D32', borderColor:'#fff', borderWidth:2.5, order:0},
+    {label:'YourEV', data:[], pointStyle:'star', pointRadius:14, backgroundColor:'#27AE60', borderColor:'#1B7A3A', borderWidth:1.5, order:0}
   ]},
   options:{
-    responsive:true,maintainAspectRatio:false,
-    layout:{padding:{right:130}},
-    interaction:{mode:'index',intersect:false},
+    responsive:true, maintainAspectRatio:false, animation:false,
+    layout:{padding:{right:190, top:10}},
+    interaction:{mode:'nearest', intersect:true},
     scales:{
-      y:{
-        type:'logarithmic',min:10,max:6000,
-        ticks:{
-          callback:v=>{const t=[10,20,30,40,50,100,200,500,1000,2000,3000,5000];return t.includes(v)?'$'+v.toLocaleString():'';},
-          font:{size:10,family:"'Source Sans 3'"},color:'#808080'
-        },
-        title:{display:true,text:'$/oz (USD) — Log Scale',font:{size:11,family:"'Source Sans 3'"},color:'#555'},
-        grid:{color:'rgba(0,0,0,0.06)'},
-      },
-      x:{ticks:{font:{size:9,family:"'Source Sans 3'"},color:'#808080',maxRotation:45,minRotation:45},grid:{color:'#ECECEC',lineWidth:0.5}}
+      x:{type:'linear', min:2021, max:2027, ticks:{stepSize:1, callback:v=>Number.isInteger(v)?String(v):'', font:{size:12}, color:'#555'},
+         grid:{color:'#ECECEC'}},
+      y:{type:'logarithmic', min:10, max:6000,
+         afterBuildTicks:a=>{a.ticks=[10,20,50,100,200,500,1000,2000,5000].map(v=>({value:v}));},
+         ticks:{callback:v=>[10,20,50,100,200,500,1000,2000,5000].includes(v)?'$'+v.toLocaleString('en-US'):'', font:{size:12}, color:'#555'},
+         title:{display:true, text:'US$ per ounce, logarithmic scale', font:{size:12}, color:'#555'}, grid:{color:'rgba(0,0,0,0.06)'}}
     },
-    plugins:{legend:{display:false},tooltip:{
-      enabled:false,
-      external(c){
-        let el=document.getElementById('tt');
-        if(!el){el=document.createElement('div');el.id='tt';el.className='tip';document.body.appendChild(el);}
-        const t=c.tooltip;if(t.opacity===0){el.style.opacity=0;return;}
-        const i=t.dataPoints?.[0]?.dataIndex;if(i===undefined)return;
-        let h='<div style="font-weight:700;color:#162A4A;font-size:14px;border-bottom:1px solid #D0D0D0;padding-bottom:6px;margin-bottom:8px">'+Q[i]+'</div>';
-        h+='<div style="display:grid;grid-template-columns:auto auto;gap:3px 16px;color:#555">';
-        h+='<span style="color:#CCA050">Gold spot:</span><span style="text-align:right;font-weight:700;color:#CCA050">$'+G[i].toLocaleString()+'</span>';
-        h+='<span>AISC:</span><span style="text-align:right">$'+AI[i].toLocaleString()+'</span>';
-        h+='<span style="color:#2E7D32;font-weight:700">Margin:</span><span style="text-align:right;color:#2E7D32;font-weight:700">$'+M[i].toLocaleString()+'</span>';
-        h+='<span style="color:#CCA050">Benchmark:</span><span style="text-align:right;color:#CCA050;font-weight:700">$'+B[i]+'/oz</span>';
-        if(TX[i]!==undefined){
-          const lbl=TI[i]&&TI[i].length>1?'Quarter avg:':'Actual:';
-          h+='<span>'+lbl+'</span><span style="text-align:right;font-weight:600">$'+TX[i]+'/oz</span>';
+    plugins:{legend:{display:false}, tooltip:{enabled:false, external(c){
+      let el=document.getElementById('tt');
+      if(!el){el=document.createElement('div');el.id='tt';el.className='tip';document.body.appendChild(el);}
+      const t=c.tooltip; if(t.opacity===0 || !t.dataPoints || !t.dataPoints.length){el.style.opacity=0;return;}
+      const p=t.dataPoints[0], ds=p.dataset.label, raw=p.raw;
+      let h='';
+      if(ds==='Gold'){ h='<b style="color:#8A6A2E">Gold, '+raw.lbl+'</b><br>$'+fmt(raw.y)+' per ounce'+(raw.lbl.includes('close')?'':' (quarter average)'); }
+      else if(ds==='Today'){ h='<b style="color:#2E7D32">Gross margin today, about $'+fmt(r5(D.today_gm))+'</b><br>Gold $'+fmt(D.close.gold)+' ('+dlabel(D.close.date)+' close) minus AISC $'+fmt(D.today_aisc)+' (World Gold Council, '+D.today_aisc_label+', the latest published).'; }
+      else if(ds==='YourEV'){ h='<b style="color:#1B7A3A">Your company</b><br>EV/oz $'+fmt(raw.y); }
+      else {
+        const d=raw.d;
+        h='<div style="font-weight:700;color:#162A4A;font-size:13px;margin-bottom:4px">'+NAME(d)+'</div>';
+        h+='<div style="color:#6A6A6A;margin-bottom:6px">'+d.asset+' &middot; '+d.where+' &middot; announced '+dlabel(d.date)+'</div>';
+        {
+          h+='Price paid: <b>$'+fmt(d.price)+'</b> per ounce<br>';
+          if(d.gm!==null && d.gm!==undefined){
+            h+='Gross margin that day: <b style="color:#2E7D32">$'+fmt(d.gm)+'</b><br><span style="color:#6A6A6A">Gold $'+fmt(d.gold)+' minus AISC $'+fmt(d.aisc)+'</span><br>';
+            h+='Price paid as a share of that margin: '+(d.share*100).toFixed(1)+'%';
+          } else {
+            h+='<span style="color:#6A6A6A">Gross margin not yet shown: the World Gold Council has not published the cost for this quarter.</span>';
+          }
         }
-        h+='</div>';
-        if(TI[i]){
-          h+='<div style="border-top:1px solid #D0D0D0;margin-top:6px;padding-top:6px;font-size:10px;color:#808080;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">'+(TI[i].length>1?'Transactions in quarter':'Transaction')+'</div>';
-          TI[i].forEach(x=>{
-            h+='<div style="font-size:11px;margin:2px 0"><b>'+x.n+'</b> &middot; $'+x.p+'/oz &middot; Gap '+x.pct.toFixed(1)+'%</div>';
-          });
-        }
-        el.innerHTML=h;el.style.opacity=1;
-        const p=c.chart.canvas.getBoundingClientRect();
-        let l=p.left+t.caretX+15;if(l+280>window.innerWidth)l=p.left+t.caretX-290;
-        el.style.position='fixed';el.style.left=l+'px';el.style.top=(p.top+t.caretY-30)+'px';el.style.zIndex='10000';
       }
-    }}
+      el.innerHTML=h; el.style.opacity=1;
+      const r=c.chart.canvas.getBoundingClientRect();
+      let l=r.left+t.caretX+16; if(l+340>window.innerWidth) l=r.left+t.caretX-350;
+      el.style.position='fixed'; el.style.left=Math.max(4,l)+'px'; el.style.top=(r.top+t.caretY-20)+'px'; el.style.zIndex='10000';
+    }}}
   },
   plugins:[
-    /* Cipher reference line at $40 — labeled */
-    {id:'ci',afterDraw(ch){
-      const y=ch.scales.y.getPixelForValue(40),c=ch.ctx;
-      c.save();c.setLineDash([3,3]);c.strokeStyle='rgba(128,128,128,0.5)';c.lineWidth=1;
-      c.beginPath();c.moveTo(ch.chartArea.left,y);c.lineTo(ch.chartArea.right,y);c.stroke();
-      c.setLineDash([]);
-      c.textAlign='left';
-      c.font="600 9px 'Source Sans 3'";
-      c.fillStyle='#808080';
-      c.fillText('Cipher baseline · $40/oz · 1990–2013', ch.chartArea.left+8, y+12);
+    {id:'connectors', beforeDatasetsDraw(ch){
+      const c=ch.ctx, xs=ch.scales.x, ys=ch.scales.y;
+      c.save(); c.strokeStyle='#9AA6B6'; c.lineWidth=1.5;
+      C.forEach(d=>{ if(d.gm===null||d.gm===undefined) return;
+        const x=xs.getPixelForValue(d.x); c.beginPath(); c.moveTo(x,ys.getPixelForValue(d.price)); c.lineTo(x,ys.getPixelForValue(d.gm)); c.stroke(); });
       c.restore();
     }},
-    /* Grade line — dotted black. v8.15: low-grade line only.
-       The >5 g/t line and the grade premium band are withdrawn while only one Core deal grades above 5 g/t (D447; Alain's ruling Nov 1 2026). */
-    {id:'gradeTiers',afterDraw(ch){
-      const c=ch.ctx, yS=ch.scales.y;
-      const L=ch.chartArea.left, R=ch.chartArea.right;
+    {id:'medians', beforeDatasetsDraw(ch){
+      const c=ch.ctx, xs=ch.scales.x, ys=ch.scales.y;
       c.save();
-      /* Low grade (<2 g/t) avg $94/oz (n=10, MA Database v8.41) */
-      const yLo=yS.getPixelForValue(94);
-      c.setLineDash([3,3]);
-      c.strokeStyle='#162A4A';
-      c.lineWidth=1.5;
-      c.beginPath();c.moveTo(L,yLo);c.lineTo(R,yLo);c.stroke();
-      c.setLineDash([]);
-      c.textAlign='left';
-      c.font="bold 10px 'Source Sans 3'";
-      c.fillStyle='#162A4A';
-      c.fillText('<2 g/t · $94/oz (≈ Core Median)', L+8, yLo+14);
+      MED.forEach(m=>{
+        const y=ys.getPixelForValue(m.y), x0=xs.getPixelForValue(m.x0), x1=xs.getPixelForValue(m.x1);
+        c.setLineDash([7,4]); c.strokeStyle=m.col; c.lineWidth=2; c.globalAlpha=0.85;
+        c.beginPath(); c.moveTo(x0,y); c.lineTo(x1,y); c.stroke();
+      });
       c.restore();
     }},
-    /* Core Median reference line at $93 — Steel Blue dashed, D114 anchor.
-       Drawn AFTER the grade line, because the <2 g/t line sits at $94, one dollar above it.
-       Line only — label is placed on right edge by endLabels plugin
-       to avoid collision with <2 g/t grade label ($94) on the left. */
-    {id:'coreMedian',afterDraw(ch){
-      const c=ch.ctx, yS=ch.scales.y;
-      const L=ch.chartArea.left, R=ch.chartArea.right;
-      const y=yS.getPixelForValue(CORE_MED);
+    {id:'medianLabels', afterDatasetsDraw(ch){
+      const c=ch.ctx, xs=ch.scales.x, ys=ch.scales.y;
+      c.save(); c.textAlign='left';
+      MED.filter(m=>m.side==='end').forEach(m=>{
+        const y=ys.getPixelForValue(m.y), x=xs.getPixelForValue(m.x1)+8;
+        const top = m.pos==='above' ? y-36 : y-15;
+        c.font="700 12px 'Source Sans 3'"; c.fillStyle=m.col; c.fillText(m.l1, x, top+12);
+        c.font="600 11px 'Source Sans 3'"; c.fillText(m.l2, x, top+26);
+      });
+      c.restore();
+    }},
+    {id:'endLabels', afterDatasetsDraw(ch){
+      const c=ch.ctx, ys=ch.scales.y, xR=ch.chartArea.right+14, top=ch.chartArea.top, bot=ch.chartArea.bottom;
+      const L=[
+        {y:D.close.gold, col:'#8A6A2E', lines:['Gold $'+fmt(D.close.gold), dlabel(D.close.date)+' close']},
+        {y:D.med_gm_late, col:'#2E7D32', lines:['Median gross margin', 'about $'+K.gmL+' since 2024']},
+        {y:D.today_gm, col:'#2E7D32', lines:['Gross margin today', 'about $'+fmt(r5(D.today_gm))]},
+        {y:D.med_price_late, col:'#162A4A', lines:['Median price paid', 'about $'+K.pL+' since 2024']}
+      ].map(l=>({...l, a:ys.getPixelForValue(l.y), h:l.lines.length*14+4})).sort((p,q)=>p.a-q.a);
+      /* place each label centred on its anchor, then push apart top-down, then pull back up if past the bottom */
+      L.forEach(l=>{ l.t=l.a-l.h/2; });
+      for(let i=1;i<L.length;i++){ const min=L[i-1].t+L[i-1].h+6; if(L[i].t<min) L[i].t=min; }
+      for(let i=L.length-1;i>=0;i--){ const max=(i===L.length-1?bot:L[i+1].t-6)-L[i].h; if(L[i].t>max) L[i].t=max; }
       c.save();
-      c.setLineDash([6,4]);
-      c.strokeStyle='#6B8CAE';
-      c.lineWidth=2;
-      c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke();
-      c.setLineDash([]);
+      L.forEach(l=>{
+        const mid=l.t+l.h/2;
+        if(Math.abs(mid-l.a)>3){ c.strokeStyle=l.col; c.lineWidth=1; c.globalAlpha=0.6; c.beginPath(); c.moveTo(xR-12,l.a); c.lineTo(xR-4,mid); c.stroke(); c.globalAlpha=1; }
+        l.lines.forEach((tx,k)=>{ c.font=(k===0?"700 12px":"600 11px")+" 'Source Sans 3'"; c.fillStyle=k===0?l.col:'#555'; c.fillText(tx, xR, l.t+12+k*14); });
+      });
       c.restore();
+      window.__RL = L.map(l=>({t:l.t,h:l.h,a:l.a,txt:l.lines[0]}));
     }},
-    /* THE GAP callout bracket — anchored on Core Median $93 (not C[li]) */
-    {id:'gap',afterDraw(ch){
-      const c=ch.ctx,li=Q.length-1;
-      const yS=ch.scales.y,xS=ch.scales.x;
-      const bY=yS.getPixelForValue(B[li]);
-      const aY=yS.getPixelForValue(CORE_MED);
-      if(B[li]<=CORE_MED)return;
-      const xNow=xS.getPixelForValue(li);
-      const xPrev=xS.getPixelForValue(li-1);
-      const bx=Math.round((xPrev+xNow)/2);
-      const tw=10;
-      c.save();c.strokeStyle='#C0392B';c.lineWidth=2.5;c.setLineDash([]);
-      c.beginPath();c.moveTo(bx,bY);c.lineTo(bx,aY);c.stroke();
-      c.beginPath();c.moveTo(bx-tw/2,bY);c.lineTo(bx+tw/2,bY);c.stroke();
-      c.beginPath();c.moveTo(bx-tw/2,aY);c.lineTo(bx+tw/2,aY);c.stroke();
-      const dg=B[li]-CORE_MED;
-      const ml=(B[li]/CORE_MED).toFixed(1);
-      const cp=Math.round((1-CORE_MED/B[li])*100);
-      const midY=(bY+aY)/2;
-      const t1='THE GAP',t2='$'+dg+'/oz',t3=ml+'× · '+cp+'% compression';
-      c.font="bold 10px 'Source Sans 3'";
-      const w=Math.max(c.measureText(t1).width,c.measureText(t2).width,c.measureText(t3).width)+20;
-      const rh=58,rx=bx-w-14,ry=midY-rh/2,rr=5;
-      c.fillStyle='#C0392B';c.beginPath();
-      c.moveTo(rx+rr,ry);c.lineTo(rx+w-rr,ry);c.arcTo(rx+w,ry,rx+w,ry+rr,rr);
-      c.lineTo(rx+w,ry+rh-rr);c.arcTo(rx+w,ry+rh,rx+w-rr,ry+rh,rr);
-      c.lineTo(rx+rr,ry+rh);c.arcTo(rx,ry+rh,rx,ry+rh-rr,rr);
-      c.lineTo(rx,ry+rr);c.arcTo(rx,ry,rx+rr,ry,rr);c.closePath();c.fill();
-      c.beginPath();c.moveTo(rx+w,midY);c.lineTo(rx+w+7,midY-6);c.lineTo(rx+w+7,midY+6);c.closePath();c.fill();
-      c.textAlign='left';c.fillStyle='white';
-      c.font="bold 9px 'Source Sans 3'";c.fillText(t1,rx+10,ry+15);
-      c.font="900 17px 'Playfair Display',serif";c.fillText(t2,rx+10,ry+35);
-      c.fillStyle='rgba(255,255,255,.78)';c.font="400 9px 'Source Sans 3'";c.fillText(t3,rx+10,ry+50);
-      c.restore();
-    }},
-    /* RIGHT-EDGE ENDPOINT LABELS */
-    {id:'endLabels',afterDraw(ch){
-      const c=ch.ctx, li=Q.length-1;
-      const yS=ch.scales.y;
-      const xR=ch.chartArea.right;
-      const pad=12;
-      c.save();
-      c.textAlign='left';
-
-      /* Gold label */
-      const yG=yS.getPixelForValue(G[li]);
-      c.font="bold 12px 'Source Sans 3'";c.fillStyle='#CCA050';
-      c.fillText('Gold $'+Math.round(G[li]).toLocaleString(),xR+pad,yG+4);
-      c.font="400 9px 'Source Sans 3'";c.fillStyle='#808080';
-      c.fillText('at '+Q[li]+' close',xR+pad,yG+16);
-
-      /* Margin label */
-      const yM=yS.getPixelForValue(M[li]);
-      c.font="bold 12px 'Source Sans 3'";c.fillStyle='#2E7D32';
-      c.fillText('Margin $'+Math.round(M[li]).toLocaleString(),xR+pad,yM+4);
-
-      /* Benchmark label */
-      const yB=yS.getPixelForValue(B[li]);
-      c.font="600 11px 'Source Sans 3'";c.fillStyle='#CCA050';
-      c.fillText('Bench $'+B[li],xR+pad,yB-8);
-
-      /* Core Median $93 label — right edge, Steel Blue (D114 anchor) */
-      const yMed=yS.getPixelForValue(CORE_MED);
-      c.font="bold 11px 'Source Sans 3'";c.fillStyle='#6B8CAE';
-      c.fillText('Core Median $'+CORE_MED,xR+pad,yMed-2);
-      c.font="400 9px 'Source Sans 3'";c.fillStyle='rgba(107,140,174,0.85)';
-      c.fillText('held · same as scoring',xR+pad,yMed+11);
-
-      /* Latest-deal label (v8.13): names the most recent quarter with a Core deal, so readers do not expect dots in later quarters */
-      let ti=-1; for(let k=0;k<Q.length;k++){if(TX[k]!==undefined)ti=k;}
-      const yA=yS.getPixelForValue(TX[ti]);
-      const xPrevA=ch.scales.x.getPixelForValue(ti-1);
-      const xNowA=ch.scales.x.getPixelForValue(ti);
-      const bxA=Math.round((xPrevA+xNowA)/2);
-      c.textAlign='right';
-      c.font="bold 11px 'Source Sans 3'";c.fillStyle='#C0392B';
-      c.fillText('Latest deal: '+Q[ti].replace("'","’")+(TI[ti]&&TI[ti].length>1?' avg':'')+' $'+(Number.isInteger(TX[ti])?TX[ti]:TX[ti].toFixed(2))+(TI[ti]&&TI[ti].length===1&&TI[ti][0].note?' ('+TI[ti][0].note+')':''),bxA-18,yA-14);
-
-      c.restore();
-    }},
-        /* YOUR COMPANY star label */
-    {id:'starLabel',afterDraw(ch){
-      const ds=ch.data.datasets[5];
-      const li=Q.length-1;
-      const val=ds.data[li];
-      if(!val)return;
-      const c=ch.ctx,yS=ch.scales.y,xS=ch.scales.x;
-      const yV=yS.getPixelForValue(val);
-      const xV=xS.getPixelForValue(li);
-      c.save();
-      const txt='YOU ★ $'+val+'/oz';
-      c.font="bold 11px 'Source Sans 3'";
-      const tw=c.measureText(txt).width+16;
-      const th=22,tx=xV-tw-16,ty=yV-th/2;
-      c.fillStyle='#27AE60';
-      c.beginPath();
-      const rr=4;
-      c.moveTo(tx+rr,ty);c.lineTo(tx+tw-rr,ty);c.arcTo(tx+tw,ty,tx+tw,ty+rr,rr);
-      c.lineTo(tx+tw,ty+th-rr);c.arcTo(tx+tw,ty+th,tx+tw-rr,ty+th,rr);
-      c.lineTo(tx+rr,ty+th);c.arcTo(tx,ty+th,tx,ty+th-rr,rr);
-      c.lineTo(tx,ty+rr);c.arcTo(tx,ty,tx+rr,ty,rr);c.closePath();c.fill();
-      c.beginPath();c.moveTo(tx+tw,yV);c.lineTo(tx+tw+6,yV-5);c.lineTo(tx+tw+6,yV+5);c.closePath();c.fill();
-      c.fillStyle='white';c.textAlign='left';
-      c.fillText(txt,tx+8,yV+4);
-      c.restore();
+    {id:'starLabel', afterDatasetsDraw(ch){
+      const ds=ch.data.datasets.find(d=>d.label==='YourEV'); if(!ds.data.length) return;
+      const v=ds.data[0], c=ch.ctx, ys=ch.scales.y, xs=ch.scales.x;
+      const yV=ys.getPixelForValue(v.y), xV=xs.getPixelForValue(v.x);
+      const txt='YOU ★ $'+fmt(v.y)+'/oz'; c.save(); c.font="bold 11px 'Source Sans 3'";
+      const tw=c.measureText(txt).width+16, th=22, tx=xV-tw-18, ty=yV-th/2;
+      c.fillStyle='#1B7A3A'; c.beginPath(); c.roundRect(tx,ty,tw,th,4); c.fill();
+      c.fillStyle='white'; c.textAlign='left'; c.fillText(txt,tx+8,yV+4); c.restore();
     }}
   ]
 });
-document.getElementById('gc').addEventListener('mouseleave',()=>{const el=document.getElementById('tt');if(el)el.style.opacity=0;});
+document.getElementById('gc').addEventListener('mouseleave',()=>{const el=document.getElementById('tt'); if(el) el.style.opacity=0;});
 
-/* Animated counters */
-function ac(id,tgt,dur,dec){const el=document.getElementById(id);if(!el)return;const s=performance.now();const f=n=>{const p=Math.min((n-s)/dur,1);const e=1-Math.pow(1-p,3);el.textContent=(e*tgt).toFixed(dec);if(p<1)requestAnimationFrame(f);else el.textContent=tgt.toFixed(dec);};requestAnimationFrame(f);}
-setTimeout(()=>{
-  /* Card 1: Historical Baseline 22.1% (n=5, 2021-2023) */
-  ac('cb',22.1,1200,1);
-  /* Card 2: Today's Share of Margin Paid = $93 Core Median / $3,300 margin = 2.82% */
-  ac('cc',2.8,1500,1);
-  /* Compression = 1 - $93/$729 = 87.2% (D114 canonical, Method 2). Also = 1 - 2.82/22.1 = 87.3% (close enough — same statistic) */
-  ac('ck',87.2,1400,1);
-  /* Card 3 benchmark — LOCKED to the $5,000 screening anchor (D216). NEVER live gold.
-     BENCH = 22.1% x $3,300 margin = $729. This card is a fixed yardstick: if it floats,
-     it stops agreeing with the 87.2% and 2.82% beside it and with its own sub-line.
-     History: this line used to read G[G.length-1], which was correct only while the
-     series happened to end at $5,000. Adding real quarterly gold silently broke it. */
-  ac('cv',BENCH,1600,0);
-},400);
-/* The ?gold= override moves the chart's live-spot point only. It must NOT touch card 3:
-   that card is the fixed $5,000 screening yardstick (D216), so its number and its
-   sub-line both stay put whatever gold is passed in. The block that rewrote the
-   sub-line to the override price was removed for that reason. */
-
+/* ---------- calculator ---------- */
+let _cur='CAD';
+const _u=new URLSearchParams(window.location.search);
+const FX=_u.get('fx')?parseFloat(_u.get('fx')):FX_DEFAULT;
+document.getElementById('fx_display').textContent=FX.toFixed(2);
+function setCur(cur){
+  _cur=cur;
+  const on=(id,b)=>{const e=document.getElementById(id); e.style.background=b?'var(--navy)':'var(--paper)'; e.style.color=b?'var(--gold)':'var(--footer)';};
+  on('btn_cad',cur==='CAD'); on('btn_usd',cur==='USD');
+  document.getElementById('lbl_price').textContent='Share price ('+cur+')';
+  document.getElementById('lbl_cash').textContent='Cash on hand ('+cur+' $M)';
+  document.getElementById('lbl_debt').textContent='Total debt ('+cur+' $M)';
+  document.getElementById('fx_note').style.display=cur==='CAD'?'block':'none';
+}
+function parseNum(s){return parseFloat(String(s).replace(/[^0-9.\-]/g,''))||0;}
+function calcEV(){
+  const sh=parseNum(ci_shares.value), pr=parseNum(ci_price.value), ca=parseNum(ci_cash.value), de=parseNum(ci_debt.value), re=parseNum(ci_resource.value);
+  if(!sh||!pr||!re){alert('Please enter at least shares, price and resource.');return;}
+  const fx=_cur==='CAD'?FX:1;
+  const mcapL=sh*pr/1e6, evL=mcapL-ca+de, evU=evL*fx, evoz=evU*1e6/re;
+  const warn=document.getElementById('calc_warning');
+  if(evU<=0){warn.style.display='block';warn.textContent=evU<0?'Negative EV: cash exceeds market value plus debt, so the market puts a value below zero on the ounces themselves. Rare, but it happens.':'Zero EV: cash equals market value plus debt.';}
+  else warn.style.display='none';
+  document.getElementById('calc_evoz').textContent='$'+fmt(evoz);
+  let z;
+  if(evoz<K.pL) z='Below the median price acquirers paid since 2024 (about $'+K.pL+' per ounce).';
+  else if(evoz<=K.pE) z='Between the two period medians of the price acquirers paid (about $'+K.pL+' since 2024, about $'+K.pE+' for 2021 to 2023).';
+  else z='Above the median price acquirers paid in both periods (about $'+K.pE+' for 2021 to 2023, about $'+K.pL+' since 2024).';
+  document.getElementById('calc_zone').textContent=z+' A comparison with past deals, not a valuation.';
+  document.getElementById('calc_breakdown').textContent='Market value: '+(_cur==='CAD'?'C$'+mcapL.toFixed(1)+'M (US$'+(mcapL*fx).toFixed(1)+'M)':'US$'+mcapL.toFixed(1)+'M')+' · EV: US$'+evU.toFixed(1)+'M · Resource: '+(re/1e6).toFixed(2)+' Moz · EV/oz: US$'+fmt(evoz);
+  document.getElementById('calc_result').style.display='block';
+  const ds=chart.data.datasets.find(d=>d.label==='YourEV');
+  ds.data = (evoz>10 && evoz<6000) ? [{x:D.close.x, y:Math.round(evoz)}] : [];
+  chart.update();
+  document.querySelector('.cw').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function fmtComma(el){el.addEventListener('input',function(){const raw=this.value.replace(/[^0-9.\-]/g,'');const p=raw.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');this.value=p.join('.');});}
+['ci_shares','ci_resource','ci_cash','ci_debt'].forEach(id=>fmtComma(document.getElementById(id)));
 </script>
 </body>
 </html>
